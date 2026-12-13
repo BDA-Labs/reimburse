@@ -20,7 +20,7 @@ export const createExpenseSchema = z.object({
     .max(MAX_EXPENSE_AMOUNT_CENTS, "Amount is above the allowed limit."),
   category: z.enum(ExpenseCategory),
   incurredOn: z.iso
-    .date("Use the format YYYY-MM-DD.")
+    .date("Enter a valid date.")
     .refine(
       (value) => value <= todayIsoDate(),
       "Date cannot be in the future.",
