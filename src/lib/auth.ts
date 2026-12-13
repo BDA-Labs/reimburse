@@ -6,8 +6,13 @@ import { nextCookies } from "better-auth/next-js";
 
 import { db } from "@/lib/db";
 
-// On Vercel preview deployments every PR gets its own URL, so trust the URLs Vercel provides.
-const vercelOrigins = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
+// On Vercel, trust the URLs it provides: the production domain, and on preview
+// deployments the per-branch and per-deployment URLs. Locally, BETTER_AUTH_URL is used.
+const vercelHosts =
+  process.env.VERCEL_ENV === "production"
+    ? [process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL]
+    : [process.env.VERCEL_BRANCH_URL, process.env.VERCEL_URL];
+const vercelOrigins = vercelHosts
   .filter(Boolean)
   .map((host) => `https://${host}`);
 
