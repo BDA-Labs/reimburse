@@ -8,7 +8,7 @@ Next.js (App Router, TypeScript), Postgres, Prisma, Better Auth, Tailwind CSS wi
 
 ## Running locally
 
-You need Node.js 22+ and Docker.
+You need Node.js 24 (run `nvm use` to pick the version in `.nvmrc`) and Docker.
 
 ```bash
 npm install

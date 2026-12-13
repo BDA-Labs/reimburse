@@ -1,6 +1,5 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -18,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ExpenseCategory } from "@/generated/prisma/enums";
 import { parseAmountToCents } from "@/lib/money";
+import { zodResolver } from "@/lib/zod-resolver";
 
 import { CATEGORY_LABELS } from "../labels";
 import { createExpenseSchema } from "../schema";
