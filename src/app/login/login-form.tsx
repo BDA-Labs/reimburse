@@ -7,25 +7,19 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { BrandMark } from "@/components/layout/brand";
 import { authClient } from "@/lib/auth-client";
 import { zodResolver } from "@/lib/zod-resolver";
 
 const loginSchema = z.object({
-  email: z.email("Enter a valid email."),
-  password: z.string().min(1, "Enter your password."),
+  email: z.email("Informe um e-mail válido."),
+  password: z.string().min(1, "Informe sua senha."),
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
@@ -42,7 +36,11 @@ export function LoginForm() {
     setFormError(null);
     const { error } = await authClient.signIn.email(values);
     if (error) {
-      setFormError(error.message ?? "Could not sign in. Try again.");
+      setFormError(
+        error.code === "INVALID_EMAIL_OR_PASSWORD"
+          ? "E-mail ou senha incorretos."
+          : "Não foi possível entrar. Tente de novo.",
+      );
       return;
     }
     router.push("/expenses");
@@ -52,45 +50,46 @@ export function LoginForm() {
   const { errors, isSubmitting } = form.formState;
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Sign in to Reimburse</CardTitle>
-        <CardDescription>
-          Use the account your company gave you.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
-          <FieldGroup>
-            <Field data-invalid={!!errors.email}>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                aria-invalid={!!errors.email}
-                {...form.register("email")}
-              />
-              <FieldError errors={[errors.email]} />
-            </Field>
-            <Field data-invalid={!!errors.password}>
-              <FieldLabel htmlFor="password">Password</FieldLabel>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                aria-invalid={!!errors.password}
-                {...form.register("password")}
-              />
-              <FieldError errors={[errors.password]} />
-            </Field>
-            {formError && <FieldError>{formError}</FieldError>}
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Signing in…" : "Sign in"}
-            </Button>
-          </FieldGroup>
-        </form>
-      </CardContent>
-    </Card>
+    <div className="flex w-full max-w-sm flex-col gap-8">
+      <div className="flex flex-col gap-2">
+        <BrandMark className="mb-4 lg:hidden" />
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Entrar no Reimburse
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Use a conta que a sua empresa criou para você.
+        </p>
+      </div>
+      <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        <FieldGroup>
+          <Field data-invalid={!!errors.email}>
+            <FieldLabel htmlFor="email">E-mail</FieldLabel>
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              aria-invalid={!!errors.email}
+              {...form.register("email")}
+            />
+            <FieldError errors={[errors.email]} />
+          </Field>
+          <Field data-invalid={!!errors.password}>
+            <FieldLabel htmlFor="password">Senha</FieldLabel>
+            <Input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              aria-invalid={!!errors.password}
+              {...form.register("password")}
+            />
+            <FieldError errors={[errors.password]} />
+          </Field>
+          {formError && <FieldError>{formError}</FieldError>}
+          <Button type="submit" size="lg" disabled={isSubmitting}>
+            {isSubmitting ? "Entrando…" : "Entrar"}
+          </Button>
+        </FieldGroup>
+      </form>
+    </div>
   );
 }

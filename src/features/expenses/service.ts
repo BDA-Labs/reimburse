@@ -47,7 +47,7 @@ export async function createDraftExpense(
       description: input.description,
       amountCents: input.amountCents,
       category: input.category,
-      // A "YYYY-MM-DD" string parses as midnight UTC, which is what a @db.Date column stores.
+      // Uma string "YYYY-MM-DD" vira meia-noite UTC, que é o que uma coluna @db.Date guarda.
       incurredOn: new Date(input.incurredOn),
       employeeId,
     },

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 /**
- * Every API error uses the same shape, so clients can handle errors in one place:
+ * Todo erro da API tem o mesmo formato, para o cliente tratar erros num lugar só:
  * { "error": { "code": "VALIDATION_ERROR", "message": "...", "details": { ... } } }
  */
 export function jsonError(
@@ -15,22 +15,26 @@ export function jsonError(
 }
 
 export function unauthorized() {
-  return jsonError(401, "UNAUTHORIZED", "You must be signed in.");
+  return jsonError(401, "UNAUTHORIZED", "Você precisa estar logado.");
 }
 
 export function forbidden() {
-  return jsonError(403, "FORBIDDEN", "You are not allowed to do this.");
+  return jsonError(403, "FORBIDDEN", "Você não tem permissão para fazer isso.");
 }
 
 export function validationError(error: z.ZodError) {
   return jsonError(
     400,
     "VALIDATION_ERROR",
-    "The request body is invalid.",
+    "O corpo da requisição é inválido.",
     z.flattenError(error).fieldErrors,
   );
 }
 
 export function invalidJson() {
-  return jsonError(400, "INVALID_JSON", "The request body must be valid JSON.");
+  return jsonError(
+    400,
+    "INVALID_JSON",
+    "O corpo da requisição precisa ser um JSON válido.",
+  );
 }

@@ -2,12 +2,12 @@ import type { FieldErrors, FieldValues, Resolver } from "react-hook-form";
 import type { z } from "zod";
 
 /**
- * Connects a Zod schema to react-hook-form: `useForm({ resolver: zodResolver(schema) })`.
- * On success the form receives the parsed data (trimmed, transformed); on failure each
- * field gets the first message Zod reported for it.
+ * Liga um schema Zod ao react-hook-form: `useForm({ resolver: zodResolver(schema) })`.
+ * Em caso de sucesso o form recebe os dados já processados (com trim, transformados);
+ * em caso de falha cada campo recebe a primeira mensagem que o Zod reportou para ele.
  *
- * We keep this small helper instead of `@hookform/resolvers`, whose optional peer
- * dependencies break `npm ci`.
+ * Usamos este helper pequeno em vez do `@hookform/resolvers`, cujas peer dependencies
+ * opcionais quebram o `npm ci`.
  */
 export function zodResolver<Schema extends z.ZodType<unknown, FieldValues>>(
   schema: Schema,
@@ -20,7 +20,7 @@ export function zodResolver<Schema extends z.ZodType<unknown, FieldValues>>(
 
     const errors: Record<string, unknown> = {};
     for (const issue of result.error.issues) {
-      // Nested paths (["address", "city"]) become nested error objects, as react-hook-form expects.
+      // Caminhos aninhados (["address", "city"]) viram objetos de erro aninhados, como o react-hook-form espera.
       let target = errors;
       issue.path.forEach((key, index) => {
         const name = String(key);

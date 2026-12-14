@@ -1,5 +1,5 @@
-// Fills the local database with one user per role and a few expenses.
-// Run with `npm run db:seed`. It wipes existing data first, so never point it at production.
+// Popula o banco local com um usuário por papel e algumas despesas.
+// Rode com `npm run db:seed`. Ele apaga os dados existentes antes, então nunca aponte para produção.
 import "dotenv/config";
 
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -16,7 +16,7 @@ const db = new PrismaClient({
 
 async function createUser(name: string, email: string, role: Role) {
   const id = crypto.randomUUID();
-  // Better Auth keeps the hashed password on a "credential" account linked to the user.
+  // O Better Auth guarda o hash da senha numa conta "credential" ligada ao usuário.
   return db.user.create({
     data: {
       id,
@@ -43,31 +43,31 @@ async function main() {
   await db.user.deleteMany();
 
   const employee = await createUser(
-    "Ana Employee",
+    "Ana Souza",
     "employee@reimburse.dev",
     "EMPLOYEE",
   );
-  await createUser("Bruno Manager", "manager@reimburse.dev", "MANAGER");
-  await createUser("Carla Finance", "finance@reimburse.dev", "FINANCE");
+  await createUser("Bruno Lima", "manager@reimburse.dev", "MANAGER");
+  await createUser("Carla Dias", "finance@reimburse.dev", "FINANCE");
 
   await db.expense.createMany({
     data: [
       {
-        description: "Taxi from the airport to the client office",
+        description: "Táxi do aeroporto até o escritório do cliente",
         amountCents: 8_750,
         category: "TRANSPORT",
         incurredOn: new Date("2026-11-03"),
         employeeId: employee.id,
       },
       {
-        description: "Lunch with the client team",
+        description: "Almoço com o time do cliente",
         amountCents: 21_400,
         category: "MEALS",
         incurredOn: new Date("2026-11-04"),
         employeeId: employee.id,
       },
       {
-        description: "Hotel, two nights",
+        description: "Hotel, duas diárias",
         amountCents: 96_000,
         category: "LODGING",
         incurredOn: new Date("2026-11-05"),

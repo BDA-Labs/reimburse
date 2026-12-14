@@ -8,7 +8,7 @@ datasource db {
 }
 
 // ---------------------------------------------------------------------------
-// Domain
+// Domínio
 // ---------------------------------------------------------------------------
 
 enum Role {
@@ -37,10 +37,10 @@ enum ExpenseCategory {
 model Expense {
   id          String          @id @default(cuid())
   description String
-  // Money is stored as an integer number of cents to avoid floating point errors.
+  // Dinheiro é guardado como número inteiro de centavos para evitar erros de ponto flutuante.
   amountCents Int
   category    ExpenseCategory
-  // The day the expense happened, not when it was registered.
+  // O dia em que a despesa aconteceu, não quando foi registrada.
   incurredOn  DateTime        @db.Date
   status      ExpenseStatus   @default(DRAFT)
   employeeId  String
@@ -53,7 +53,7 @@ model Expense {
 }
 
 // ---------------------------------------------------------------------------
-// Authentication (managed by Better Auth: keep field names in sync with it)
+// Autenticação (gerenciada pelo Better Auth: mantenha os nomes dos campos em sincronia com ele)
 // ---------------------------------------------------------------------------
 
 model User {

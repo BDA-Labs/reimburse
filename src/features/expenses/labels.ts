@@ -1,18 +1,18 @@
 import type { ExpenseCategory, ExpenseStatus } from "@/generated/prisma/enums";
 
 export const CATEGORY_LABELS: Record<ExpenseCategory, string> = {
-  TRAVEL: "Travel",
-  LODGING: "Lodging",
-  MEALS: "Meals",
-  TRANSPORT: "Transport",
-  SUPPLIES: "Supplies",
-  OTHER: "Other",
+  TRAVEL: "Viagem",
+  LODGING: "Hospedagem",
+  MEALS: "Alimentação",
+  TRANSPORT: "Transporte",
+  SUPPLIES: "Materiais",
+  OTHER: "Outros",
 };
 
 export const STATUS_LABELS: Record<ExpenseStatus, string> = {
-  DRAFT: "Draft",
-  SUBMITTED: "Submitted",
-  APPROVED: "Approved",
-  REJECTED: "Rejected",
-  PAID: "Paid",
+  DRAFT: "Rascunho",
+  SUBMITTED: "Enviada",
+  APPROVED: "Aprovada",
+  REJECTED: "Rejeitada",
+  PAID: "Paga",
 };

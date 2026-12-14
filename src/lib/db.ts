@@ -9,8 +9,8 @@ function createPrismaClient() {
   return new PrismaClient({ adapter });
 }
 
-// Reuse one client across hot reloads in development, so we don't open a new
-// connection pool every time a file changes.
+// Reaproveita um único client entre hot reloads em desenvolvimento, para não abrir
+// um pool de conexões novo a cada arquivo alterado.
 const globalForPrisma = globalThis as unknown as {
   prisma?: ReturnType<typeof createPrismaClient>;
 };

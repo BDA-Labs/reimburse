@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 
+import { PageHeader } from "@/components/layout/page-header";
 import { NewExpenseForm } from "@/features/expenses/components/new-expense-form";
 
-export const metadata: Metadata = { title: "New expense · Reimburse" };
+export const metadata: Metadata = { title: "Nova despesa · Reimburse" };
 
 export default function NewExpensePage() {
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">New expense</h1>
+    <>
+      <PageHeader
+        title="Nova despesa"
+        description="Novas despesas são salvas como rascunho."
+      />
       <NewExpenseForm />
-    </div>
+    </>
   );
 }
