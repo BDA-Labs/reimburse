@@ -15,8 +15,8 @@ export type CurrentUser = {
 };
 
 /**
- * Returns the signed-in user, or null. Wrapped in React `cache` so several
- * components can call it during one request and the session is read only once.
+ * Retorna o usuário logado, ou null. Envolvido no `cache` do React para que vários
+ * componentes possam chamá-lo na mesma requisição e a sessão seja lida uma vez só.
  */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const session = await auth.api.getSession({ headers: await headers() });

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createExpenseSchema, MAX_EXPENSE_AMOUNT_CENTS } from "./schema";
 
 const validInput = {
-  description: "Taxi to the airport",
+  description: "Táxi até o aeroporto",
   amountCents: 4590,
   category: "TRANSPORT",
   incurredOn: "2026-01-15",
@@ -17,31 +17,31 @@ function errorFieldsFor(input: unknown) {
 }
 
 describe("createExpenseSchema", () => {
-  it("accepts a valid expense", () => {
+  it("aceita uma despesa válida", () => {
     expect(createExpenseSchema.safeParse(validInput).success).toBe(true);
   });
 
-  it("trims the description", () => {
+  it("remove espaços da descrição", () => {
     const result = createExpenseSchema.parse({
       ...validInput,
-      description: "  Lunch  ",
+      description: "  Almoço  ",
     });
-    expect(result.description).toBe("Lunch");
+    expect(result.description).toBe("Almoço");
   });
 
   it.each([
-    ["a too short description", { description: "ab" }, "description"],
-    ["a zero amount", { amountCents: 0 }, "amountCents"],
-    ["a fractional amount", { amountCents: 10.5 }, "amountCents"],
+    ["descrição curta demais", { description: "ab" }, "description"],
+    ["valor zero", { amountCents: 0 }, "amountCents"],
+    ["valor com fração de centavo", { amountCents: 10.5 }, "amountCents"],
     [
-      "an amount above the limit",
+      "valor acima do limite",
       { amountCents: MAX_EXPENSE_AMOUNT_CENTS + 1 },
       "amountCents",
     ],
-    ["an unknown category", { category: "PARTY" }, "category"],
-    ["a malformed date", { incurredOn: "15/01/2026" }, "incurredOn"],
-    ["a future date", { incurredOn: "2999-01-01" }, "incurredOn"],
-  ])("rejects %s", (_, override, field) => {
+    ["categoria desconhecida", { category: "PARTY" }, "category"],
+    ["data mal formatada", { incurredOn: "15/01/2026" }, "incurredOn"],
+    ["data no futuro", { incurredOn: "2999-01-01" }, "incurredOn"],
+  ])("rejeita %s", (_, override, field) => {
     expect(errorFieldsFor({ ...validInput, ...override })).toContain(field);
   });
 });

@@ -6,8 +6,8 @@ import { nextCookies } from "better-auth/next-js";
 
 import { db } from "@/lib/db";
 
-// On Vercel, trust the URLs it provides: the production domain, and on preview
-// deployments the per-branch and per-deployment URLs. Locally, BETTER_AUTH_URL is used.
+// Na Vercel, confia nas URLs que ela fornece: o domínio de produção e, nos previews,
+// as URLs por branch e por deployment. Localmente, usa o BETTER_AUTH_URL.
 const vercelHosts =
   process.env.VERCEL_ENV === "production"
     ? [process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL]
@@ -22,7 +22,7 @@ export const auth = betterAuth({
   database: prismaAdapter(db, { provider: "postgresql" }),
   emailAndPassword: {
     enabled: true,
-    // Accounts are created by the company (see prisma/seed.ts), not by public sign-up.
+    // As contas são criadas pela empresa (veja prisma/seed.ts), não por cadastro público.
     disableSignUp: true,
   },
   user: {
@@ -30,11 +30,11 @@ export const auth = betterAuth({
       role: {
         type: ["EMPLOYEE", "MANAGER", "FINANCE"],
         defaultValue: "EMPLOYEE",
-        // Users can never choose their own role.
+        // O usuário nunca escolhe o próprio papel.
         input: false,
       },
     },
   },
-  // Must stay last: lets Better Auth set cookies from Server Components and Route Handlers.
+  // Precisa ficar por último: permite ao Better Auth gravar cookies em Server Components e Route Handlers.
   plugins: [nextCookies()],
 });

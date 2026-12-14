@@ -19,6 +19,12 @@ Reimburse is a corporate expense reimbursement app: employees register expenses,
 - Roles are `EMPLOYEE`, `MANAGER`, `FINANCE`, stored on `User.role`. Users never set their own role, and there is no public sign-up: accounts come from the seed or, later, an admin feature.
 - Expense status flows `DRAFT → SUBMITTED → APPROVED | REJECTED`, then `APPROVED → PAID`.
 
+## Language
+
+- Identifiers, schema keys, routes, API error `code`s and commit messages are in English.
+- Everything a user reads (UI text, validation and API error `message`s, seed data) and code comments are in Brazilian Portuguese.
+- Display money and dates with `formatCents` / `formatIsoDate`, which use the `pt-BR` locale.
+
 ## Gotchas
 
 - Cache Components is on. Anything that reads the session, the database or the current time during render must sit inside `<Suspense>`; see `src/app/(app)/expenses/page.tsx`. `npm run build` catches what `npm run dev` lets through, so run it before pushing.

@@ -1,3 +1,8 @@
+import { ReceiptTextIcon } from "lucide-react";
+import Link from "next/link";
+
+import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -13,41 +18,97 @@ import { CATEGORY_LABELS } from "../labels";
 import type { ExpenseDto } from "../service";
 import { ExpenseStatusBadge } from "./expense-status-badge";
 
+function TableFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-lg border bg-card">
+      <Table>
+        <TableHeader className="bg-muted/60">
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="w-32 pl-4">Data</TableHead>
+            <TableHead>Descrição</TableHead>
+            <TableHead className="hidden w-36 sm:table-cell">
+              Categoria
+            </TableHead>
+            <TableHead className="w-36 text-right">Valor</TableHead>
+            <TableHead className="w-32 pr-4">Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>{children}</TableBody>
+      </Table>
+    </div>
+  );
+}
+
 export function ExpenseTable({ expenses }: { expenses: ExpenseDto[] }) {
   if (expenses.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
-        You have no expenses yet.
-      </p>
+      <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed bg-card px-6 py-16 text-center">
+        <span className="flex size-10 items-center justify-center rounded-full bg-accent text-primary">
+          <ReceiptTextIcon className="size-5" />
+        </span>
+        <div className="flex flex-col gap-1">
+          <p className="font-medium">Nenhuma despesa ainda</p>
+          <p className="text-sm text-muted-foreground">
+            Cadastre uma despesa para começar um pedido de reembolso.
+          </p>
+        </div>
+        <Link
+          href="/expenses/new"
+          className={buttonVariants({ size: "sm", className: "mt-2" })}
+        >
+          Nova despesa
+        </Link>
+      </div>
     );
   }
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Date</TableHead>
-          <TableHead>Description</TableHead>
-          <TableHead>Category</TableHead>
-          <TableHead className="text-right">Amount</TableHead>
-          <TableHead>Status</TableHead>
+    <TableFrame>
+      {expenses.map((expense) => (
+        <TableRow key={expense.id}>
+          <TableCell className="pl-4 text-muted-foreground tabular-nums">
+            {formatIsoDate(expense.incurredOn)}
+          </TableCell>
+          <TableCell className="max-w-0 truncate font-medium">
+            {expense.description}
+          </TableCell>
+          <TableCell className="hidden text-muted-foreground sm:table-cell">
+            {CATEGORY_LABELS[expense.category]}
+          </TableCell>
+          <TableCell className="text-right font-medium tabular-nums">
+            {formatCents(expense.amountCents)}
+          </TableCell>
+          <TableCell className="pr-4">
+            <ExpenseStatusBadge status={expense.status} />
+          </TableCell>
         </TableRow>
-      </TableHeader>
-      <TableBody>
-        {expenses.map((expense) => (
-          <TableRow key={expense.id}>
-            <TableCell>{formatIsoDate(expense.incurredOn)}</TableCell>
-            <TableCell>{expense.description}</TableCell>
-            <TableCell>{CATEGORY_LABELS[expense.category]}</TableCell>
-            <TableCell className="text-right tabular-nums">
-              {formatCents(expense.amountCents)}
-            </TableCell>
-            <TableCell>
-              <ExpenseStatusBadge status={expense.status} />
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+      ))}
+    </TableFrame>
+  );
+}
+
+export function ExpenseTableSkeleton({ rows = 4 }: { rows?: number }) {
+  return (
+    <TableFrame>
+      {Array.from({ length: rows }, (_, index) => (
+        <TableRow key={index} className="hover:bg-transparent">
+          <TableCell className="pl-4">
+            <Skeleton className="h-4 w-20" />
+          </TableCell>
+          <TableCell>
+            <Skeleton className="h-4 w-48" />
+          </TableCell>
+          <TableCell className="hidden sm:table-cell">
+            <Skeleton className="h-4 w-20" />
+          </TableCell>
+          <TableCell>
+            <Skeleton className="ml-auto h-4 w-16" />
+          </TableCell>
+          <TableCell className="pr-4">
+            <Skeleton className="h-5 w-16 rounded-full" />
+          </TableCell>
+        </TableRow>
+      ))}
+    </TableFrame>
   );
 }

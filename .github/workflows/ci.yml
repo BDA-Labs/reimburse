@@ -13,7 +13,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     env:
-      # Placeholders: the checks below never connect to a database.
+      # Valores fictícios: as checagens abaixo nunca conectam num banco.
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       BETTER_AUTH_SECRET: ci-secret-not-used-anywhere-real
       BETTER_AUTH_URL: http://localhost:3000
