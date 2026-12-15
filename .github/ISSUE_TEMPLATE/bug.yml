@@ -1,11 +1,11 @@
 name: Bug
-description: Something does not work as expected
+description: Algo não funciona como deveria
 labels: ["bug"]
 body:
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
+      label: Passos para reproduzir
       value: |
         1.
     validations:
@@ -13,13 +13,13 @@ body:
   - type: textarea
     id: expected
     attributes:
-      label: Expected behavior
+      label: Comportamento esperado
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: Actual behavior
-      description: Include error messages and screenshots if you have them.
+      label: Comportamento atual
+      description: Inclua mensagens de erro e prints, se tiver.
     validations:
       required: true
