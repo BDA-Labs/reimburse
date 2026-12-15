@@ -4,7 +4,17 @@ We work the way most product teams do: every change starts from an issue and rea
 
 ## 1. Pick an issue
 
-Work is tracked in the GitHub Project. Take an issue assigned to you, move it to **In progress**, and read it whole. If the acceptance criteria are unclear, ask in the issue before writing code. Asking early is part of the job.
+Work is tracked on the [Reimburse board](https://github.com/orgs/BDA-Labs/projects/1), in four columns: **Todo → In progress → In review → Done**. Higher **Priority** goes first.
+
+Take an issue assigned to you, or assign it to yourself, and move its card to **In progress**. That is the only move you make by hand. Then read the issue whole. If the acceptance criteria are unclear, ask in the issue before writing code. Asking early is part of the job.
+
+The board moves the rest on its own:
+
+| When                                     | The card goes to |
+| ---------------------------------------- | ---------------- |
+| A new issue is opened                    | **Todo**         |
+| A PR that says `Closes #n` is opened     | **In review**    |
+| The PR is merged, or the issue is closed | **Done**         |
 
 ## 2. Create a branch
 
@@ -32,7 +42,7 @@ Commit small, coherent steps. You can tidy the history before opening the PR.
 
 ## 4. Open a pull request
 
-- Push the branch and open a PR that fills in the template. Write `Closes #12` so the issue closes when the PR merges.
+- Push the branch and open a PR that fills in the template. Write `Closes #12` so the PR is linked to the issue: the card moves to **In review**, and the issue closes when the PR merges.
 - Keep PRs small: one issue per PR. If a PR grows past about 400 changed lines, split it.
 - Open a **draft** PR early if you want feedback before it is finished.
 - CI must be green: format, lint, typecheck, tests, build. Run `npm run format && npm run lint && npm run typecheck && npm test` before pushing.
@@ -43,7 +53,7 @@ Commit small, coherent steps. You can tidy the history before opening the PR.
 - Every PR needs at least one approval. Review each other's PRs, not only the tech lead's.
 - As a reviewer: run the change or open the preview, check the acceptance criteria, and leave comments that explain _why_. Prefix optional suggestions with `nit:`.
 - As an author: answer every comment, either with a change or with a reason. Resolve a thread once it is addressed.
-- The author merges with **Squash and merge** once the PR is approved, then deletes the branch and moves the issue to **Done**.
+- The author merges with **Squash and merge** once the PR is approved, then deletes the branch. The card moves to **Done** by itself.
 
 ## Changing the database
 
