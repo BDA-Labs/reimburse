@@ -50,7 +50,7 @@ Commit small, coherent steps. You can tidy the history before opening the PR.
 
 ## 5. Review
 
-- Every PR needs at least one approval. Review each other's PRs, not only the tech lead's.
+- Review each other's PRs: every PR should get a review from another junior. To merge, a PR also needs the tech lead's approval (`.github/CODEOWNERS`), so ask for it once a teammate has reviewed.
 - As a reviewer: run the change or open the preview, check the acceptance criteria, and leave comments that explain _why_. Prefix optional suggestions with `nit:`.
 - As an author: answer every comment, either with a change or with a reason. Resolve a thread once it is addressed.
 - The author merges with **Squash and merge** once the PR is approved, then deletes the branch. The card moves to **Done** by itself.
