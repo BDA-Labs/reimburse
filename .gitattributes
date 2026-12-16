@@ -1,0 +1,9 @@
+# Força LF no checkout em qualquer sistema. Sem isso, o Git no Windows converte
+# para CRLF e o `npm run format:check` acusa arquivos que ninguém mexeu.
+* text=auto eol=lf
+
+*.ico binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.pdf binary
