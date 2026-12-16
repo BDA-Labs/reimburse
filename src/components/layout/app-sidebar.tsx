@@ -12,6 +12,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { requireUser } from "@/server/session";
 
 import { BrandMark } from "./brand";
 import { NavMain } from "./nav-main";
@@ -40,7 +41,10 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain />
+        {/* Enquanto o usuário carrega, mostra os itens abertos a todos; depois, os do papel dele. */}
+        <Suspense fallback={<NavMain role={null} />}>
+          <NavMainForUser />
+        </Suspense>
       </SidebarContent>
       <SidebarFooter>
         {/* O usuário logado é lido a cada requisição, então ele chega por streaming atrás de um Suspense. */}
@@ -51,6 +55,11 @@ export function AppSidebar() {
       <SidebarRail />
     </Sidebar>
   );
+}
+
+async function NavMainForUser() {
+  const user = await requireUser();
+  return <NavMain role={user.role} />;
 }
 
 // Não usamos o SidebarMenuSkeleton: a largura aleatória dele quebra o prerender.
