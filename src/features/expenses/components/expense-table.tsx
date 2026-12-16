@@ -11,10 +11,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import type { ExpenseStatus } from "@/generated/prisma/enums";
 import { formatIsoDate } from "@/lib/dates";
 import { formatCents } from "@/lib/money";
 
-import { CATEGORY_LABELS } from "../labels";
+import { CATEGORY_LABELS, STATUS_EMPTY_STATES } from "../labels";
 import type { ExpenseDto } from "../service";
 import { ExpenseStatusBadge } from "./expense-status-badge";
 
@@ -39,27 +40,47 @@ function TableFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function ExpenseTable({ expenses }: { expenses: ExpenseDto[] }) {
-  if (expenses.length === 0) {
-    return (
-      <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed bg-card px-6 py-16 text-center">
-        <span className="flex size-10 items-center justify-center rounded-full bg-accent text-primary">
-          <ReceiptTextIcon className="size-5" />
-        </span>
-        <div className="flex flex-col gap-1">
-          <p className="font-medium">Nenhuma despesa ainda</p>
-          <p className="text-sm text-muted-foreground">
-            Cadastre uma despesa para começar um pedido de reembolso.
-          </p>
-        </div>
+function EmptyState({ status }: { status?: ExpenseStatus }) {
+  // Sem filtro, o estado vazio convida a cadastrar a primeira despesa.
+  const { title, description } = status
+    ? STATUS_EMPTY_STATES[status]
+    : {
+        title: "Nenhuma despesa ainda",
+        description:
+          "Cadastre uma despesa para começar um pedido de reembolso.",
+      };
+
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed bg-card px-6 py-16 text-center">
+      <span className="flex size-10 items-center justify-center rounded-full bg-accent text-primary">
+        <ReceiptTextIcon className="size-5" />
+      </span>
+      <div className="flex flex-col gap-1">
+        <p className="font-medium">{title}</p>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      {!status && (
         <Link
           href="/expenses/new"
           className={buttonVariants({ size: "sm", className: "mt-2" })}
         >
           Nova despesa
         </Link>
-      </div>
-    );
+      )}
+    </div>
+  );
+}
+
+export function ExpenseTable({
+  expenses,
+  status,
+}: {
+  expenses: ExpenseDto[];
+  /** Filtro ativo, para o estado vazio combinar com ele. */
+  status?: ExpenseStatus;
+}) {
+  if (expenses.length === 0) {
+    return <EmptyState status={status} />;
   }
 
   return (

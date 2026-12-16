@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { createExpenseSchema, MAX_EXPENSE_AMOUNT_CENTS } from "./schema";
+import {
+  createExpenseSchema,
+  expenseListQuerySchema,
+  MAX_EXPENSE_AMOUNT_CENTS,
+  statusFilterFromSearchParams,
+} from "./schema";
 
 const validInput = {
   description: "Táxi até o aeroporto",
@@ -43,5 +48,51 @@ describe("createExpenseSchema", () => {
     ["data no futuro", { incurredOn: "2999-01-01" }, "incurredOn"],
   ])("rejeita %s", (_, override, field) => {
     expect(errorFieldsFor({ ...validInput, ...override })).toContain(field);
+  });
+});
+
+describe("expenseListQuerySchema", () => {
+  it.each(["DRAFT", "SUBMITTED", "APPROVED", "REJECTED", "PAID"])(
+    "aceita o status %s",
+    (status) => {
+      expect(expenseListQuerySchema.parse({ status })).toEqual({ status });
+    },
+  );
+
+  it("aceita a ausência do status, que significa todas", () => {
+    expect(expenseListQuerySchema.parse({})).toEqual({});
+  });
+
+  it.each([
+    ["um valor desconhecido", "FOO"],
+    ["um status em minúsculas", "submitted"],
+    ["um valor vazio", ""],
+  ])("rejeita %s", (_, status) => {
+    const result = expenseListQuerySchema.safeParse({ status });
+
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0].message).toBe("Escolha um status válido.");
+  });
+});
+
+describe("statusFilterFromSearchParams", () => {
+  it("devolve o status da URL quando ele é válido", () => {
+    expect(statusFilterFromSearchParams({ status: "SUBMITTED" })).toBe(
+      "SUBMITTED",
+    );
+  });
+
+  it("devolve undefined sem o parâmetro", () => {
+    expect(statusFilterFromSearchParams({})).toBeUndefined();
+  });
+
+  it("ignora um status desconhecido e mostra todas", () => {
+    expect(statusFilterFromSearchParams({ status: "FOO" })).toBeUndefined();
+  });
+
+  it("ignora o status repetido na URL", () => {
+    expect(
+      statusFilterFromSearchParams({ status: ["DRAFT", "PAID"] }),
+    ).toBeUndefined();
   });
 });

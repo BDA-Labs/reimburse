@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { ExpenseCategory } from "@/generated/prisma/enums";
+import { ExpenseCategory, ExpenseStatus } from "@/generated/prisma/enums";
 import { todayIsoDate } from "@/lib/dates";
 
 // Maior valor aceito para uma única despesa: R$ 100.000,00.
@@ -28,3 +28,23 @@ export const createExpenseSchema = z.object({
 });
 
 export type CreateExpenseInput = z.infer<typeof createExpenseSchema>;
+
+/**
+ * Query string da listagem (?status=SUBMITTED). Compartilhado pela API, que
+ * rejeita valores desconhecidos, e pela página, que os ignora e mostra todas.
+ */
+export const expenseListQuerySchema = z.object({
+  status: z.enum(ExpenseStatus, "Escolha um status válido.").optional(),
+});
+
+export type ExpenseListQuery = z.infer<typeof expenseListQuerySchema>;
+
+/** Lê o filtro de status da URL da página; um valor inválido vira "todas". */
+export function statusFilterFromSearchParams(searchParams: {
+  [key: string]: string | string[] | undefined;
+}): ExpenseStatus | undefined {
+  const parsed = expenseListQuerySchema.safeParse({
+    status: searchParams.status,
+  });
+  return parsed.success ? parsed.data.status : undefined;
+}
