@@ -1,4 +1,4 @@
-// Popula o banco local com um usuário por papel e algumas despesas.
+// Popula o banco local com usuários de cada papel e algumas despesas.
 // Rode com `npm run db:seed`. Ele apaga os dados existentes antes, então nunca aponte para produção.
 import "dotenv/config";
 
@@ -47,6 +47,11 @@ async function main() {
     "employee@reimburse.dev",
     "EMPLOYEE",
   );
+  const secondEmployee = await createUser(
+    "Diego Martins",
+    "employee2@reimburse.dev",
+    "EMPLOYEE",
+  );
   await createUser("Bruno Lima", "manager@reimburse.dev", "MANAGER");
   await createUser("Carla Dias", "finance@reimburse.dev", "FINANCE");
 
@@ -76,7 +81,53 @@ async function main() {
     ],
   });
 
-  console.log(`Seeded 3 users (password: ${SEED_PASSWORD}) and 3 expenses.`);
+  // Despesas já aprovadas, prontas para o financeiro reembolsar.
+  await db.expense.createMany({
+    data: [
+      {
+        description: "Passagem aérea para a reunião com o cliente",
+        amountCents: 132_990,
+        category: "TRAVEL",
+        incurredOn: new Date("2026-10-20"),
+        status: "APPROVED",
+        employeeId: employee.id,
+      },
+      {
+        description: "Jantar durante a viagem",
+        amountCents: 7_830,
+        category: "MEALS",
+        incurredOn: new Date("2026-10-21"),
+        status: "APPROVED",
+        employeeId: employee.id,
+      },
+      {
+        description: "Uber até o coworking",
+        amountCents: 3_215,
+        category: "TRANSPORT",
+        incurredOn: new Date("2026-10-28"),
+        status: "APPROVED",
+        employeeId: secondEmployee.id,
+      },
+      {
+        description: "Cabo HDMI e adaptador USB-C",
+        amountCents: 15_990,
+        category: "SUPPLIES",
+        incurredOn: new Date("2026-11-02"),
+        status: "APPROVED",
+        employeeId: secondEmployee.id,
+      },
+      {
+        description: "Estacionamento no evento",
+        amountCents: 4_500,
+        category: "TRANSPORT",
+        incurredOn: new Date("2026-11-06"),
+        status: "APPROVED",
+        employeeId: secondEmployee.id,
+      },
+    ],
+  });
+
+  console.log(`Seeded 4 users (password: ${SEED_PASSWORD}) and 8 expenses.`);
 }
 
 main()
