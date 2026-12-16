@@ -21,11 +21,12 @@ npm run dev
 
 Open http://localhost:3000 and sign in with one of the demo users. They all use the password `password123`.
 
-| Email                    | Role     |
-| ------------------------ | -------- |
-| `employee@reimburse.dev` | Employee |
-| `manager@reimburse.dev`  | Manager  |
-| `finance@reimburse.dev`  | Finance  |
+| Email                     | Role     |
+| ------------------------- | -------- |
+| `employee@reimburse.dev`  | Employee |
+| `employee2@reimburse.dev` | Employee |
+| `manager@reimburse.dev`   | Manager  |
+| `finance@reimburse.dev`   | Finance  |
 
 ## Scripts
 

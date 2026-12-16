@@ -2,30 +2,32 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
+import {
+  ApprovalTable,
+  ApprovalTableSkeleton,
+} from "@/features/approvals/components/approval-table";
+import { listApprovalQueue } from "@/features/approvals/service";
 import { requireRole } from "@/server/session";
 
 export const metadata: Metadata = { title: "Aprovações · Reimburse" };
 
-// Conteúdo provisório: a fila de aprovação chega na issue #6.
 export default function ApprovalsPage() {
-  return (
-    <Suspense>
-      <Approvals />
-    </Suspense>
-  );
-}
-
-async function Approvals() {
-  await requireRole("MANAGER");
   return (
     <>
       <PageHeader
         title="Aprovações"
-        description="Despesas enviadas pelos colaboradores, esperando a sua revisão."
+        description="Despesas enviadas pelos colaboradores, das mais antigas para as mais novas."
       />
-      <p className="text-sm text-muted-foreground">
-        Em construção: em breve a fila de aprovação aparece aqui.
-      </p>
+      <Suspense fallback={<ApprovalTableSkeleton />}>
+        <ApprovalQueue />
+      </Suspense>
     </>
   );
+}
+
+async function ApprovalQueue() {
+  // Checa o papel antes de tocar no banco.
+  await requireRole("MANAGER");
+  const queue = await listApprovalQueue();
+  return <ApprovalTable queue={queue} />;
 }
