@@ -2,7 +2,12 @@ import "server-only";
 
 import type { Expense } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import type { CurrentUser } from "@/server/session";
 
+import {
+  type EmployeeReimbursementGroup,
+  groupExpensesByEmployee,
+} from "./grouping";
 import type { CreateExpenseInput, ExpenseListQuery } from "./schema";
 
 /** What the API and the pages expose. Keeps database details out of responses. */
@@ -55,4 +60,32 @@ export async function createDraftExpense(
     },
   });
   return toDto(expense);
+}
+
+/**
+ * Despesas aprovadas de todos os colaboradores, agrupadas por pessoa, para o
+ * financeiro reembolsar. Só o FINANCE pode ver despesas de outras pessoas: a rota
+ * deve checar o papel antes e responder forbidden(); o erro aqui é a última barreira.
+ */
+export async function listApprovedExpensesByEmployee(
+  viewer: CurrentUser,
+): Promise<EmployeeReimbursementGroup[]> {
+  if (viewer.role !== "FINANCE") {
+    throw new Error(
+      "Apenas o financeiro pode listar as despesas aprovadas de todos.",
+    );
+  }
+
+  const expenses = await db.expense.findMany({
+    where: { status: "APPROVED" },
+    include: { employee: { select: { id: true, name: true } } },
+    orderBy: [{ incurredOn: "asc" }, { createdAt: "asc" }],
+  });
+
+  return groupExpensesByEmployee(
+    expenses.map((expense) => ({
+      ...toDto(expense),
+      employee: expense.employee,
+    })),
+  );
 }
