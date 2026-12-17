@@ -40,7 +40,6 @@ export function groupExpensesByEmployee(
       groups.set(employee.id, group);
     }
     group.expenses.push(expense);
-    // Soma inteiros em centavos; a formatação fica para a tela, com formatCents.
     group.totalCents += expense.amountCents;
   }
 

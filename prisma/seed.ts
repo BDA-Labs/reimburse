@@ -48,7 +48,7 @@ async function main() {
     "EMPLOYEE",
   );
   const secondEmployee = await createUser(
-    "Diego Martins",
+    "Eduardo Rocha",
     "employee2@reimburse.dev",
     "EMPLOYEE",
   );

@@ -7,7 +7,7 @@ import {
 } from "./grouping";
 
 const ana: EmployeeRef = { id: "user-ana", name: "Ana Souza" };
-const diego: EmployeeRef = { id: "user-diego", name: "Diego Martins" };
+const eduardo: EmployeeRef = { id: "user-eduardo", name: "Eduardo Rocha" };
 const bruna: EmployeeRef = { id: "user-bruna", name: "Bruna Alves" };
 
 let nextId = 1;
@@ -48,20 +48,20 @@ describe("groupExpensesByEmployee", () => {
   it("soma os centavos de cada colaborador separadamente", () => {
     const groups = groupExpensesByEmployee([
       approvedExpense(ana, 8_750),
-      approvedExpense(diego, 15_000),
+      approvedExpense(eduardo, 15_000),
       approvedExpense(ana, 21_400),
-      approvedExpense(diego, 1),
+      approvedExpense(eduardo, 1),
     ]);
 
     expect(groups.map((g) => [g.employee.name, g.totalCents])).toEqual([
       ["Ana Souza", 30_150],
-      ["Diego Martins", 15_001],
+      ["Eduardo Rocha", 15_001],
     ]);
   });
 
   it("ordena os grupos pelo nome do colaborador", () => {
     const groups = groupExpensesByEmployee([
-      approvedExpense(diego, 100),
+      approvedExpense(eduardo, 100),
       approvedExpense(ana, 100),
       approvedExpense(bruna, 100),
     ]);
@@ -69,13 +69,13 @@ describe("groupExpensesByEmployee", () => {
     expect(groups.map((g) => g.employee.name)).toEqual([
       "Ana Souza",
       "Bruna Alves",
-      "Diego Martins",
+      "Eduardo Rocha",
     ]);
   });
 
   it("mantém a ordem das despesas dentro de cada grupo", () => {
     const first = approvedExpense(ana, 100);
-    const second = approvedExpense(diego, 200);
+    const second = approvedExpense(eduardo, 200);
     const third = approvedExpense(ana, 300);
 
     const [anaGroup] = groupExpensesByEmployee([first, second, third]);
@@ -92,7 +92,9 @@ describe("groupExpensesByEmployee", () => {
     ]);
 
     expect(groups).toHaveLength(2);
-    expect(groups.map((g) => g.totalCents).sort()).toEqual([100, 200]);
+    expect(groups.map((g) => g.totalCents).sort((a, b) => a - b)).toEqual([
+      100, 200,
+    ]);
   });
 
   it("não inclui o colaborador dentro de cada despesa do grupo", () => {
