@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
-    // Habilita forbidden() / unauthorized() de next/navigation (usados pelo requireRole).
+    // Habilita forbidden() de next/navigation (usado pelo requireRole).
     authInterrupts: true,
   },
   turbopack: {
