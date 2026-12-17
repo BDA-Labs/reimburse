@@ -4,6 +4,7 @@ import type { Expense } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 
 import type { CreateExpenseInput } from "./schema";
+import { statusesThatCanMoveTo } from "./status-transitions";
 
 /** What the API and the pages expose. Keeps database details out of responses. */
 export type ExpenseDto = {
@@ -53,4 +54,45 @@ export async function createDraftExpense(
     },
   });
   return toDto(expense);
+}
+
+export type SubmitExpenseResult =
+  | { ok: true; expense: ExpenseDto }
+  | { ok: false; reason: "NOT_FOUND" | "INVALID_STATUS" };
+
+/**
+ * Envia um rascunho para o gestor revisar (DRAFT → SUBMITTED).
+ *
+ * A checagem de dono e de status vai no próprio `updateMany`, numa única query:
+ * se dois cliques chegarem ao mesmo tempo, o banco altera a linha uma vez só e a
+ * segunda requisição recebe `count === 0`. Buscar, conferir e depois atualizar
+ * deixaria as duas passarem.
+ */
+export async function submitExpense(
+  employeeId: string,
+  expenseId: string,
+): Promise<SubmitExpenseResult> {
+  const { count } = await db.expense.updateMany({
+    where: {
+      id: expenseId,
+      employeeId,
+      status: { in: statusesThatCanMoveTo("SUBMITTED") },
+    },
+    data: { status: "SUBMITTED" },
+  });
+
+  if (count === 0) {
+    // Nada foi alterado: descobre se a despesa não é desse colaborador ou se só
+    // não está num status que pode ser enviado.
+    const owned = await db.expense.findFirst({
+      where: { id: expenseId, employeeId },
+      select: { id: true },
+    });
+    return { ok: false, reason: owned ? "INVALID_STATUS" : "NOT_FOUND" };
+  }
+
+  const expense = await db.expense.findUniqueOrThrow({
+    where: { id: expenseId },
+  });
+  return { ok: true, expense: toDto(expense) };
 }

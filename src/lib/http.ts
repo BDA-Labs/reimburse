@@ -22,6 +22,14 @@ export function forbidden() {
   return jsonError(403, "FORBIDDEN", "Você não tem permissão para fazer isso.");
 }
 
+/**
+ * Também é usado quando o recurso existe mas é de outra pessoa: responder 403
+ * revelaria que ele existe.
+ */
+export function notFound(message = "Não encontrado.") {
+  return jsonError(404, "NOT_FOUND", message);
+}
+
 export function validationError(error: z.ZodError) {
   return jsonError(
     400,
