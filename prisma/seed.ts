@@ -78,6 +78,39 @@ async function main() {
         incurredOn: new Date("2026-11-05"),
         employeeId: employee.id,
       },
+      // Despesas já enviadas, para a fila de aprovação do gestor não ficar vazia.
+      {
+        description: "Passagem aérea para a reunião em São Paulo",
+        amountCents: 64_390,
+        category: "TRAVEL",
+        incurredOn: new Date("2026-10-28"),
+        status: "SUBMITTED",
+        employeeId: employee.id,
+      },
+      {
+        description: "Jantar com o cliente após a reunião",
+        amountCents: 18_250,
+        category: "MEALS",
+        incurredOn: new Date("2026-10-29"),
+        status: "SUBMITTED",
+        employeeId: employee.id,
+      },
+      {
+        description: "Cabo HDMI e adaptador para a sala de reunião",
+        amountCents: 12_990,
+        category: "SUPPLIES",
+        incurredOn: new Date("2026-10-30"),
+        status: "SUBMITTED",
+        employeeId: secondEmployee.id,
+      },
+      {
+        description: "Uber para a visita técnica",
+        amountCents: 4_380,
+        category: "TRANSPORT",
+        incurredOn: new Date("2026-11-06"),
+        status: "SUBMITTED",
+        employeeId: secondEmployee.id,
+      },
     ],
   });
 
@@ -127,7 +160,7 @@ async function main() {
     ],
   });
 
-  console.log(`Seeded 4 users (password: ${SEED_PASSWORD}) and 8 expenses.`);
+  console.log(`Seeded 4 users (password: ${SEED_PASSWORD}) and 12 expenses.`);
 }
 
 main()
