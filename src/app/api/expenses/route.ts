@@ -18,8 +18,11 @@ export async function GET(request: NextRequest) {
     return unauthorized();
   }
 
+  // Monta o mesmo formato que a página recebe em searchParams: com o status
+  // repetido vira um array, que o schema rejeita. get() pegaria só o primeiro.
+  const statuses = request.nextUrl.searchParams.getAll("status");
   const query = expenseListQuerySchema.safeParse({
-    status: request.nextUrl.searchParams.get("status") ?? undefined,
+    status: statuses.length > 1 ? statuses : statuses[0],
   });
   if (!query.success) {
     return validationError(query.error, "Os parâmetros da URL são inválidos.");

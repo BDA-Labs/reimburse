@@ -73,6 +73,14 @@ describe("expenseListQuerySchema", () => {
     expect(result.success).toBe(false);
     expect(result.error?.issues[0].message).toBe("Escolha um status válido.");
   });
+
+  it("rejeita o status repetido", () => {
+    const result = expenseListQuerySchema.safeParse({
+      status: ["DRAFT", "PAID"],
+    });
+
+    expect(result.success).toBe(false);
+  });
 });
 
 describe("statusFilterFromSearchParams", () => {

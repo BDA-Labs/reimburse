@@ -31,7 +31,8 @@ export type CreateExpenseInput = z.infer<typeof createExpenseSchema>;
 
 /**
  * Query string da listagem (?status=SUBMITTED). Compartilhado pela API, que
- * rejeita valores desconhecidos, e pela página, que os ignora e mostra todas.
+ * rejeita valores desconhecidos ou repetidos, e pela página, que os ignora e
+ * mostra todas.
  */
 export const expenseListQuerySchema = z.object({
   status: z.enum(ExpenseStatus, "Escolha um status válido.").optional(),
