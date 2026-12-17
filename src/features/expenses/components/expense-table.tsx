@@ -17,7 +17,9 @@ import { formatCents } from "@/lib/money";
 
 import { CATEGORY_LABELS, STATUS_EMPTY_STATES } from "../labels";
 import type { ExpenseDto } from "../service";
+import { canTransition } from "../status-transitions";
 import { ExpenseStatusBadge } from "./expense-status-badge";
+import { SubmitExpenseButton } from "./submit-expense-button";
 
 function TableFrame({ children }: { children: React.ReactNode }) {
   return (
@@ -31,7 +33,10 @@ function TableFrame({ children }: { children: React.ReactNode }) {
               Categoria
             </TableHead>
             <TableHead className="w-36 text-right">Valor</TableHead>
-            <TableHead className="w-32 pr-4">Status</TableHead>
+            <TableHead className="w-32">Status</TableHead>
+            <TableHead className="w-28 pr-4">
+              <span className="sr-only">Ações</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>{children}</TableBody>
@@ -99,8 +104,13 @@ export function ExpenseTable({
           <TableCell className="text-right font-medium tabular-nums">
             {formatCents(expense.amountCents)}
           </TableCell>
-          <TableCell className="pr-4">
+          <TableCell>
             <ExpenseStatusBadge status={expense.status} />
+          </TableCell>
+          <TableCell className="pr-4 text-right">
+            {canTransition(expense.status, "SUBMITTED") && (
+              <SubmitExpenseButton expenseId={expense.id} />
+            )}
           </TableCell>
         </TableRow>
       ))}
@@ -125,9 +135,10 @@ export function ExpenseTableSkeleton({ rows = 4 }: { rows?: number }) {
           <TableCell>
             <Skeleton className="ml-auto h-4 w-16" />
           </TableCell>
-          <TableCell className="pr-4">
+          <TableCell>
             <Skeleton className="h-5 w-16 rounded-full" />
           </TableCell>
+          <TableCell className="pr-4" />
         </TableRow>
       ))}
     </TableFrame>
