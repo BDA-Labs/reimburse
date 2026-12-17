@@ -7,7 +7,7 @@ Reimburse is a corporate expense reimbursement app: employees register expenses,
 `src/features/expenses` is the reference slice. Follow it: Zod schema in `schema.ts` → database access in `service.ts` (server only, returns DTOs, never raw Prisma rows) → REST route handler in `src/app/api/**/route.ts` → page or client form.
 
 - Mutations go through REST route handlers called with `fetch`, not Server Actions. This is a deliberate team choice.
-- Every route handler checks `getCurrentUser()` itself and returns `unauthorized()` / `forbidden()` from `src/lib/http.ts`. `src/proxy.ts` only checks that a cookie exists; it is not authorization.
+- Every route handler authorizes the request itself. Use `authorizeRequest(...roles)` from `src/server/session.ts` when a role is required (it returns the ready `unauthorized()` / `forbidden()` response), or `getCurrentUser()` + `unauthorized()` when being logged in is enough. Restricted pages call `requireRole(...roles)` inside `<Suspense>`. Both helpers require at least one role, so an empty list never grants access. `src/proxy.ts` only checks that a cookie exists; it is not authorization.
 - Forms use react-hook-form with `zodResolver` from `src/lib/zod-resolver.ts` (not `@hookform/resolvers`, whose optional peers break `npm ci`), reusing the feature's Zod schema.
 - API responses are `{ data }` on success and `{ error: { code, message, details } }` on failure.
 - Scope queries by the current user's id or role inside the service, so one user can never read another user's data.
