@@ -3,7 +3,7 @@ import "server-only";
 import type { Expense } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 
-import type { CreateExpenseInput } from "./schema";
+import type { CreateExpenseInput, ExpenseListQuery } from "./schema";
 
 /** What the API and the pages expose. Keeps database details out of responses. */
 export type ExpenseDto = {
@@ -30,9 +30,11 @@ function toDto(expense: Expense): ExpenseDto {
 
 export async function listExpensesByEmployee(
   employeeId: string,
+  { status }: ExpenseListQuery = {},
 ): Promise<ExpenseDto[]> {
   const expenses = await db.expense.findMany({
-    where: { employeeId },
+    // Sem status, o Prisma ignora o campo e traz todas as despesas da pessoa.
+    where: { employeeId, status },
     orderBy: [{ incurredOn: "desc" }, { createdAt: "desc" }],
   });
   return expenses.map(toDto);
