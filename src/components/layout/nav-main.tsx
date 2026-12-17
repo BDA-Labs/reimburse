@@ -12,13 +12,17 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
-import { NAV_SECTIONS } from "./navigation";
+import type { Role } from "@/generated/prisma/enums";
 
-export function NavMain() {
+import { NAV_SECTIONS, filterNavByRole } from "./navigation";
+
+// Recebe só o papel (vindo do servidor) e filtra a lista aqui: os ícones são
+// componentes e não podem ser enviados do servidor para um Client Component.
+export function NavMain({ role }: { role: Role | null }) {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
 
-  return NAV_SECTIONS.map((section) => (
+  return filterNavByRole(NAV_SECTIONS, role).map((section) => (
     <SidebarGroup key={section.title}>
       <SidebarGroupLabel className="text-sidebar-foreground/55">
         {section.title}
