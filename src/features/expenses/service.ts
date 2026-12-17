@@ -2,8 +2,13 @@ import "server-only";
 
 import type { Expense } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import type { CurrentUser } from "@/server/session";
 
-import type { CreateExpenseInput } from "./schema";
+import {
+  type EmployeeReimbursementGroup,
+  groupExpensesByEmployee,
+} from "./grouping";
+import type { CreateExpenseInput, ExpenseListQuery } from "./schema";
 import { statusesThatCanMoveTo } from "./status-transitions";
 
 /** What the API and the pages expose. Keeps database details out of responses. */
@@ -31,9 +36,11 @@ function toDto(expense: Expense): ExpenseDto {
 
 export async function listExpensesByEmployee(
   employeeId: string,
+  { status }: ExpenseListQuery = {},
 ): Promise<ExpenseDto[]> {
   const expenses = await db.expense.findMany({
-    where: { employeeId },
+    // Sem status, o Prisma ignora o campo e traz todas as despesas da pessoa.
+    where: { employeeId, status },
     orderBy: [{ incurredOn: "desc" }, { createdAt: "desc" }],
   });
   return expenses.map(toDto);
@@ -56,6 +63,34 @@ export async function createDraftExpense(
   return toDto(expense);
 }
 
+/**
+ * Despesas aprovadas de todos os colaboradores, agrupadas por pessoa, para o
+ * financeiro reembolsar. Só o FINANCE pode ver despesas de outras pessoas: a rota
+ * deve checar o papel antes e responder forbidden(); o erro aqui é a última barreira.
+ */
+export async function listApprovedExpensesByEmployee(
+  viewer: CurrentUser,
+): Promise<EmployeeReimbursementGroup[]> {
+  if (viewer.role !== "FINANCE") {
+    throw new Error(
+      "Apenas o financeiro pode listar as despesas aprovadas de todos.",
+    );
+  }
+
+  const expenses = await db.expense.findMany({
+    where: { status: "APPROVED" },
+    include: { employee: { select: { id: true, name: true } } },
+    orderBy: [{ incurredOn: "asc" }, { createdAt: "asc" }],
+  });
+
+  return groupExpensesByEmployee(
+    expenses.map((expense) => ({
+      ...toDto(expense),
+      employee: expense.employee,
+    })),
+  );
+}
+
 export type SubmitExpenseResult =
   | { ok: true; expense: ExpenseDto }
   | { ok: false; reason: "NOT_FOUND" | "INVALID_STATUS" };
@@ -67,6 +102,10 @@ export type SubmitExpenseResult =
  * se dois cliques chegarem ao mesmo tempo, o banco altera a linha uma vez só e a
  * segunda requisição recebe `count === 0`. Buscar, conferir e depois atualizar
  * deixaria as duas passarem.
+ *
+ * Os status aceitos vêm do mapa de transições, de propósito: se o mapa passar a
+ * permitir outro caminho até SUBMITTED (por exemplo, reenviar uma despesa
+ * rejeitada), este envio e o botão da tabela acompanham sem mudar aqui.
  */
 export async function submitExpense(
   employeeId: string,

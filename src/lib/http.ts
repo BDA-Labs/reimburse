@@ -30,11 +30,14 @@ export function notFound(message = "Não encontrado.") {
   return jsonError(404, "NOT_FOUND", message);
 }
 
-export function validationError(error: z.ZodError) {
+export function validationError(
+  error: z.ZodError,
+  message = "O corpo da requisição é inválido.",
+) {
   return jsonError(
     400,
     "VALIDATION_ERROR",
-    "O corpo da requisição é inválido.",
+    message,
     z.flattenError(error).fieldErrors,
   );
 }

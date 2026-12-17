@@ -24,7 +24,7 @@ export async function POST(
       : jsonError(
           409,
           "INVALID_STATUS",
-          "Só é possível enviar despesas em rascunho.",
+          "Esta despesa não pode ser enviada no status atual.",
         );
   }
 

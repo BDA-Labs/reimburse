@@ -14,9 +14,18 @@ export function SubmitExpenseButton({ expenseId }: { expenseId: string }) {
   function handleClick() {
     setError(null);
     startTransition(async () => {
-      const response = await fetch(`/api/expenses/${expenseId}/submit`, {
-        method: "POST",
-      });
+      let response: Response;
+      try {
+        response = await fetch(`/api/expenses/${expenseId}/submit`, {
+          method: "POST",
+        });
+      } catch {
+        // O fetch só lança quando não chega resposta nenhuma (sem internet, servidor
+        // fora do ar). Sem este catch, o erro iria para o error boundary e a tela
+        // inteira viraria a página de erro, em vez de mostrar a mensagem aqui.
+        setError("Não foi possível enviar a despesa.");
+        return;
+      }
 
       if (!response.ok) {
         const body = await response.json().catch(() => null);
