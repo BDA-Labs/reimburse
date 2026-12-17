@@ -22,11 +22,14 @@ export function forbidden() {
   return jsonError(403, "FORBIDDEN", "Você não tem permissão para fazer isso.");
 }
 
-export function validationError(error: z.ZodError) {
+export function validationError(
+  error: z.ZodError,
+  message = "O corpo da requisição é inválido.",
+) {
   return jsonError(
     400,
     "VALIDATION_ERROR",
-    "O corpo da requisição é inválido.",
+    message,
     z.flattenError(error).fieldErrors,
   );
 }
