@@ -30,6 +30,11 @@ export function notFound(message = "Não encontrado.") {
   return jsonError(404, "NOT_FOUND", message);
 }
 
+/** A ação não vale para o status atual da despesa (por exemplo, excluir algo já enviado). */
+export function invalidStatus(message: string) {
+  return jsonError(409, "INVALID_STATUS", message);
+}
+
 export function validationError(
   error: z.ZodError,
   message = "O corpo da requisição é inválido.",
