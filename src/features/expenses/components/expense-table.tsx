@@ -17,9 +17,8 @@ import { formatCents } from "@/lib/money";
 
 import { CATEGORY_LABELS, STATUS_EMPTY_STATES } from "../labels";
 import type { ExpenseDto } from "../service";
-import { canTransition } from "../status-transitions";
 import { ExpenseStatusBadge } from "./expense-status-badge";
-import { SubmitExpenseButton } from "./submit-expense-button";
+import { ExpenseRowActions } from "./expense-row-actions";
 
 function TableFrame({ children }: { children: React.ReactNode }) {
   return (
@@ -34,7 +33,7 @@ function TableFrame({ children }: { children: React.ReactNode }) {
             </TableHead>
             <TableHead className="w-36 text-right">Valor</TableHead>
             <TableHead className="w-32">Status</TableHead>
-            <TableHead className="w-28 pr-4">
+            <TableHead className="w-48 pr-4">
               <span className="sr-only">Ações</span>
             </TableHead>
           </TableRow>
@@ -108,9 +107,7 @@ export function ExpenseTable({
             <ExpenseStatusBadge status={expense.status} />
           </TableCell>
           <TableCell className="pr-4 text-right">
-            {canTransition(expense.status, "SUBMITTED") && (
-              <SubmitExpenseButton expenseId={expense.id} />
-            )}
+            <ExpenseRowActions expense={expense} />
           </TableCell>
         </TableRow>
       ))}

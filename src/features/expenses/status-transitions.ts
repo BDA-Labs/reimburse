@@ -28,3 +28,14 @@ export function statusesThatCanMoveTo(to: ExpenseStatus): ExpenseStatus[] {
     (from) => canTransition(from, to),
   );
 }
+
+/**
+ * Status em que o dono ainda pode excluir a despesa. Excluir não é uma transição
+ * (a despesa deixa de existir), por isso fica fora do mapa, mas neste mesmo
+ * arquivo: o botão Excluir e o service consultam esta mesma lista.
+ */
+export const DELETABLE_STATUSES: readonly ExpenseStatus[] = ["DRAFT"];
+
+export function canDelete(status: ExpenseStatus): boolean {
+  return DELETABLE_STATUSES.includes(status);
+}

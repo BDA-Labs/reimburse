@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { submitExpense } from "@/features/expenses/service";
-import { jsonError, notFound, unauthorized } from "@/lib/http";
+import { invalidStatus, notFound, unauthorized } from "@/lib/http";
 import { getCurrentUser } from "@/server/session";
 
 /** POST /api/expenses/:id/submit: envia um rascunho do usuário logado para revisão. */
@@ -21,11 +21,7 @@ export async function POST(
   if (!result.ok) {
     return result.reason === "NOT_FOUND"
       ? notFound("Despesa não encontrada.")
-      : jsonError(
-          409,
-          "INVALID_STATUS",
-          "Esta despesa não pode ser enviada no status atual.",
-        );
+      : invalidStatus("Esta despesa não pode ser enviada no status atual.");
   }
 
   return NextResponse.json({ data: result.expense });

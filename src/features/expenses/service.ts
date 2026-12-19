@@ -9,7 +9,10 @@ import {
   groupExpensesByEmployee,
 } from "./grouping";
 import type { CreateExpenseInput, ExpenseListQuery } from "./schema";
-import { statusesThatCanMoveTo } from "./status-transitions";
+import {
+  DELETABLE_STATUSES,
+  statusesThatCanMoveTo,
+} from "./status-transitions";
 
 /** What the API and the pages expose. Keeps database details out of responses. */
 export type ExpenseDto = {
@@ -32,6 +35,27 @@ function toDto(expense: Expense): ExpenseDto {
     status: expense.status,
     createdAt: expense.createdAt.toISOString(),
   };
+}
+
+type ExpenseActionFailure = {
+  ok: false;
+  reason: "NOT_FOUND" | "INVALID_STATUS";
+};
+
+/**
+ * Quando uma escrita filtrada por dono e status não altera nada, descobre o motivo:
+ * a despesa não existe ou é de outra pessoa (NOT_FOUND), ou é do colaborador mas
+ * está num status que não permite a ação (INVALID_STATUS).
+ */
+async function explainNoMatch(
+  employeeId: string,
+  expenseId: string,
+): Promise<ExpenseActionFailure> {
+  const owned = await db.expense.findFirst({
+    where: { id: expenseId, employeeId },
+    select: { id: true },
+  });
+  return { ok: false, reason: owned ? "INVALID_STATUS" : "NOT_FOUND" };
 }
 
 export async function listExpensesByEmployee(
@@ -92,8 +116,7 @@ export async function listApprovedExpensesByEmployee(
 }
 
 export type SubmitExpenseResult =
-  | { ok: true; expense: ExpenseDto }
-  | { ok: false; reason: "NOT_FOUND" | "INVALID_STATUS" };
+  { ok: true; expense: ExpenseDto } | ExpenseActionFailure;
 
 /**
  * Envia um rascunho para o gestor revisar (DRAFT → SUBMITTED).
@@ -121,17 +144,37 @@ export async function submitExpense(
   });
 
   if (count === 0) {
-    // Nada foi alterado: descobre se a despesa não é desse colaborador ou se só
-    // não está num status que pode ser enviado.
-    const owned = await db.expense.findFirst({
-      where: { id: expenseId, employeeId },
-      select: { id: true },
-    });
-    return { ok: false, reason: owned ? "INVALID_STATUS" : "NOT_FOUND" };
+    return explainNoMatch(employeeId, expenseId);
   }
 
   const expense = await db.expense.findUniqueOrThrow({
     where: { id: expenseId },
   });
   return { ok: true, expense: toDto(expense) };
+}
+
+export type DeleteExpenseResult = { ok: true } | ExpenseActionFailure;
+
+/**
+ * Exclui um rascunho do colaborador. Dono e status vão no `where` da mesma query
+ * (a mesma técnica do envio): se o rascunho foi enviado em outra aba, o banco não
+ * apaga nada e quem chamou recebe INVALID_STATUS, em vez de excluir uma despesa
+ * que já está com o gestor.
+ */
+export async function deleteDraftExpense(
+  employeeId: string,
+  expenseId: string,
+): Promise<DeleteExpenseResult> {
+  const { count } = await db.expense.deleteMany({
+    where: {
+      id: expenseId,
+      employeeId,
+      status: { in: [...DELETABLE_STATUSES] },
+    },
+  });
+
+  if (count === 0) {
+    return explainNoMatch(employeeId, expenseId);
+  }
+  return { ok: true };
 }
