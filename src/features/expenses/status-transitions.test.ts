@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ExpenseStatus } from "@/generated/prisma/enums";
 
 import {
+  canDelete,
   canTransition,
   EXPENSE_STATUS_TRANSITIONS,
   statusesThatCanMoveTo,
@@ -57,4 +58,17 @@ describe("statusesThatCanMoveTo", () => {
   it("nada volta a ser rascunho", () => {
     expect(statusesThatCanMoveTo("DRAFT")).toEqual([]);
   });
+});
+
+describe("canDelete", () => {
+  it("permite excluir um rascunho", () => {
+    expect(canDelete("DRAFT")).toBe(true);
+  });
+
+  it.each(["SUBMITTED", "APPROVED", "REJECTED", "PAID"] as const)(
+    "não permite excluir uma despesa %s",
+    (status) => {
+      expect(canDelete(status)).toBe(false);
+    },
+  );
 });
